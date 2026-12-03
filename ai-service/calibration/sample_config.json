@@ -1,0 +1,7 @@
+{
+  "model": "FaceNet-InceptionResnetV1-VGGFace2",
+  "metric": "cosine_similarity",
+  "recommended_threshold": 0.65,
+  "ambiguity_margin": 0.06,
+  "notes": "Baseline threshold calibrated for L2-normalized 512-d FaceNet (VGGFace2) embeddings. Run calibration/calibrate_threshold.py --dataset /path/to/val_faces to tune for your camera and lighting."
+}
