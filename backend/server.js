@@ -5,6 +5,9 @@ import dotenv from "dotenv";
 import connectDB from "./config/db.js";
 import attendanceRoutes from "./routes/attendanceRoutes.js";
 import faceRoutes from "./routes/faceRoutes.js";
+import noteRoutes from "./routes/noteRoutes.js";
+import markRoutes from "./routes/markRoutes.js";
+import leaveRoutes from "./routes/leaveRoutes.js";
 dotenv.config();
 
 const app = express();
@@ -16,6 +19,9 @@ app.use(express.json({ limit: "35mb" }));
 app.use("/api/auth", authRoutes);
 app.use("/api/attendance", attendanceRoutes);
 app.use("/api/face", faceRoutes);
+app.use("/api/notes", noteRoutes);
+app.use("/api/marks", markRoutes);
+app.use("/api/leaves", leaveRoutes);
 
 // Test route
 app.get("/api/health", (req, res) => {

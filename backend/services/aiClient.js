@@ -31,12 +31,16 @@ const postToAiService = async (path, body, timeoutMs = 20000) => {
   const data = await response.json().catch(() => ({}));
   if (!response.ok) {
     const detail = data?.detail;
-    const message =
-      typeof detail === "string"
+    const isServiceAuthError =
+      response.status === 401 || response.status === 403;
+    const message = isServiceAuthError
+      ? "Face recognition AI service authentication failed. Check AI_SERVICE_KEY configuration."
+      : typeof detail === "string"
         ? detail
         : detail?.message || "AI service rejected the request";
     const error = new Error(message);
-    error.statusCode = response.status;
+    // Never forward upstream 401/403 as a client 401, which would log the user out.
+    error.statusCode = isServiceAuthError ? 502 : response.status;
     error.details = typeof detail === "object" ? detail : null;
     throw error;
   }

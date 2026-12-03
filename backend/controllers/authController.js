@@ -30,6 +30,18 @@ const formatUser = (user) => ({
   department: user.department || null,
   semester: user.semester || null,
   isApproved: user.isApproved !== false,
+  profilePic: user.profilePic || null,
+  parentName: user.parentName || "",
+  phoneNumber: user.phoneNumber || "",
+  gender: user.gender || "",
+  dob: user.dob || "",
+  bloodGroup: user.bloodGroup || "",
+  fatherName: user.fatherName || "",
+  fatherMobile: user.fatherMobile || "",
+  motherName: user.motherName || "",
+  motherMobile: user.motherMobile || "",
+  guardianName: user.guardianName || "",
+  guardianMobile: user.guardianMobile || "",
 });
 
 // REGISTER USER (student or teacher)
@@ -281,6 +293,151 @@ export const getCurrentUser = async (req, res) => {
     return res.status(500).json({
       success: false,
       message: "Failed to verify user session",
+    });
+  }
+};
+
+// UPDATE CURRENT USER PROFILE PICTURE
+export const updateProfilePic = async (req, res) => {
+  try {
+    const { profilePic } = req.body;
+
+    if (profilePic !== null && profilePic !== "") {
+      if (
+        typeof profilePic !== "string" ||
+        !/^data:image\/(jpeg|jpg|png|webp);base64,/i.test(profilePic)
+      ) {
+        return res.status(400).json({
+          success: false,
+          message: "Profile picture must be a valid JPEG, PNG, or WebP image",
+        });
+      }
+      if (profilePic.length > 500000) {
+        return res.status(400).json({
+          success: false,
+          message: "Profile picture is too large (max ~375 KB)",
+        });
+      }
+    }
+
+    const user = await User.findByIdAndUpdate(
+      req.user.id,
+      { profilePic: profilePic || null },
+      { new: true }
+    ).select("-password");
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      user: formatUser(user),
+    });
+  } catch (error) {
+    console.error("Update profile picture error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to update profile picture",
+    });
+  }
+};
+
+// UPDATE CURRENT USER PROFILE DETAILS
+export const updateProfile = async (req, res) => {
+  try {
+    const {
+      name,
+      parentName,
+      phoneNumber,
+      department,
+      semester,
+      rollNumber,
+      employeeId,
+      gender,
+      dob,
+      bloodGroup,
+      fatherName,
+      fatherMobile,
+      motherName,
+      motherMobile,
+      guardianName,
+      guardianMobile,
+    } = req.body;
+
+    const updates = {};
+    if (name !== undefined) {
+      const trimmedName = String(name).trim();
+      if (!trimmedName) {
+        return res.status(400).json({
+          success: false,
+          message: "Name cannot be empty",
+        });
+      }
+      updates.name = trimmedName;
+    }
+    if (parentName !== undefined) {
+      updates.parentName = String(parentName).trim() || null;
+    }
+    if (phoneNumber !== undefined) {
+      updates.phoneNumber = String(phoneNumber).trim() || null;
+    }
+    if (department !== undefined) {
+      updates.department = String(department).trim() || null;
+    }
+    if (semester !== undefined) {
+      updates.semester = String(semester).trim() || null;
+    }
+    if (rollNumber !== undefined) {
+      const normalized = String(rollNumber).trim().toUpperCase() || null;
+      updates.rollNumber = normalized;
+      updates.studentId = normalized;
+    }
+    if (employeeId !== undefined) {
+      updates.employeeId = String(employeeId).trim().toUpperCase() || null;
+    }
+
+    const optionalFields = {
+      gender,
+      dob,
+      bloodGroup,
+      fatherName,
+      fatherMobile,
+      motherName,
+      motherMobile,
+      guardianName,
+      guardianMobile,
+    };
+    for (const [key, val] of Object.entries(optionalFields)) {
+      if (val !== undefined) {
+        updates[key] = String(val).trim() || null;
+      }
+    }
+
+    const user = await User.findByIdAndUpdate(req.user.id, updates, {
+      new: true,
+    }).select("-password");
+
+    if (!user) {
+      return res.status(404).json({
+        success: false,
+        message: "User not found",
+      });
+    }
+
+    return res.status(200).json({
+      success: true,
+      message: "Profile updated",
+      user: formatUser(user),
+    });
+  } catch (error) {
+    console.error("Update profile error:", error);
+    return res.status(500).json({
+      success: false,
+      message: "Failed to update profile",
     });
   }
 };
