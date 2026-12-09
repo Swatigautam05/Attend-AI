@@ -1,10 +1,15 @@
+# Render Free Tier Blueprint for AttendAI Backend
+# Note: Deploy ai-service separately on Hugging Face Spaces (free 16 GB RAM Docker tier)
+# using ai-service/Dockerfile, and paste its URL into AI_SERVICE_URL below.
 services:
   - type: web
     name: attendai-backend
     runtime: node
+    plan: free
     rootDir: backend
     buildCommand: npm install
     startCommand: npm start
+    healthCheckPath: /api/health
     envVars:
       - key: PORT
         value: 5001
@@ -30,16 +35,3 @@ services:
         sync: false
       - key: SMTP_FROM
         sync: false
-
-  - type: web
-    name: attendai-ai-service
-    runtime: docker
-    rootDir: ai-service
-    dockerfilePath: ./Dockerfile
-    envVars:
-      - key: AI_SERVICE_KEY
-        sync: false
-      - key: BIOMETRIC_ENCRYPTION_KEY
-        sync: false
-      - key: REQUIRE_LIVENESS
-        value: "true"
